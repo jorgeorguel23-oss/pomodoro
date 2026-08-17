@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Médico - Técnicas de Estudio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-focus: #e74c3c;
+            --primary-short: #27ae60;
+            --primary-long: #3498db;
+            --bg-color: #f5f6fa;
+            --card-bg: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            grid-column: 1 / 2;
+        }
+
+        @media (max-width: 900px) {
+            .timer-section {
+                grid-column: 1;
+            }
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #ecf0f1;
+            color: var(--text-primary);
+        }
+
+        .mode-btn.active.focus {
+            background: var(--primary-focus);
+            color: white;
+        }
+
+        .mode-btn.active.short {
+            background: var(--primary-short);
+            color: white;
+        }
+
+        .mode-btn.active.long {
+            background: var(--primary-long);
+            color: white;
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: #bdc3c7;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .time {
+            font-size: 6rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .timer-status {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .control-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-start {
+            background: var(--primary-focus);
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-pause {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-pause:hover {
+            background: #e67e22;
+            transform: scale(1.05);
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #7f8c8d;
+            transform: scale(1.05);
+        }
+
+        .settings-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .settings-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .setting-item {
+            text-align: center;
+        }
+
+        .setting-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .setting-item input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .setting-item input:focus {
+            outline: none;
+            border-color: var(--primary-focus);
+        }
+
+        /* Stats & Tools Section */
+        .stats-tools-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stats-card .card-title {
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Motivational Quote */
+        .quote-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .quote-card .card-title {
+            color: white;
+        }
+
+        .quote-text {
+            font-size: 1.3rem;
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .quote-author {
+            text-align: right;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .new-quote-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .new-quote-btn:hover {
+            background: white;
+            color: #f5576c;
+        }
+
+        /* Study Techniques */
+        .techniques-card {
+            background: linear-gradient(135deg, #5ee7df 0%, #b490ca 100%);
+            color: white;
+        }
+
+        .techniques-card .card-title {
+            color: white;
+        }
+
+        .techniques-list {
+            list-style: none;
+        }
+
+        .technique-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .technique-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .technique-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .technique-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .technique-detail {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .technique-item.active .technique-detail {
+            display: block;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Modal for Technique Details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .modal-body h3 {
+            color: var(--text-primary);
+            margin: 20px 0 10px 0;
+        }
+
+        .modal-body ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .timer-running .time {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .time {
+                font-size: 4rem;
+            }
+
+            .mode-buttons {
+                flex-wrap: wrap;
+            }
+
+            .control-buttons {
+                flex-wrap: wrap;
+            }
+
+            .control-btn {
+                padding: 12px 25px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍅 Pomodoro Médico</h1>
+            <p>Técnicas de estudio efectivas para estudiantes de ciencias de la salud</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Timer Section -->
+            <div class="card timer-section">
+                <h2 class="card-title">⏱️ Temporizador</h2>
+                
+                <div class="mode-buttons">
+                    <button class="mode-btn active focus" data-mode="focus">Enfoque</button>
+                    <button class="mode-btn" data-mode="shortBreak">Descanso Corto</button>
+                    <button class="mode-btn" data-mode="longBreak">Descanso Largo</button>
+                </div>
+
+                <div class="timer-display">
+                    <div class="time" id="timeDisplay">25:00</div>
+                    <div class="timer-status" id="timerStatus">Tiempo de Enfoque</div>
+                </div>
+
+                <div class="control-buttons">
+                    <button class="control-btn btn-start" id="startBtn">
+                        <span>▶</span> Iniciar
+                    </button>
+                    <button class="control-btn btn-pause" id="pauseBtn" style="display: none;">
+                        <span>⏸</span> Pausar
+                    </button>
+                    <button class="control-btn btn-reset" id="resetBtn">
+                        <span>↻</span> Reiniciar
+                    </button>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="settings-title">⚙️ Duraciones Personalizadas (minutos)</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label>Enfoque</label>
+                            <input type="number" id="focusDuration" value="25" min="1" max="120">
+                        </div>
+                        <div class="setting-item">
+                            <label>Descanso Corto</label>
+                            <input type="number" id="shortBreakDuration" value="5" min="1" max="30">
+                        </div>
+                        <div class="setting-item">
+                            <label>Descanso Largo</label>
+                            <input type="number" id="longBreakDuration" value="15" min="1" max="60">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0% completado</div>
+                </div>
+            </div>
+
+            <!-- Stats and Tools Section -->
+            <div class="stats-tools-section">
+                <!-- Statistics Card -->
+                <div class="card stats-card">
+                    <h2 class="card-title">📊 Estadísticas de Hoy</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="sessionsCount">0</div>
+                            <div class="stat-label">Sesiones Completadas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalMinutes">0</div>
+                            <div class="stat-label">Minutos de Enfoque</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="currentStreak">0</div>
+                            <div class="stat-label">Racha Actual</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="bestStreak">0</div>
+                            <div class="stat-label">Mejor Racha</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motivational Quote Card -->
+                <div class="card quote-card">
+                    <h2 class="card-title">💭 Frase Motivacional</h2>
+                    <div class="quote-text" id="quoteText">"El éxito es la suma de pequeños esfuerzos repetidos día tras día."</div>
+                    <div class="quote-author" id="quoteAuthor">- Robert Collier</div>
+                    <button class="new-quote-btn" id="newQuoteBtn">Nueva Frase</button>
+                </div>
+
+                <!-- Study Techniques Card -->
+                <div class="card techniques-card">
+                    <h2 class="card-title">📚 Técnicas de Estudio</h2>
+                    <ul class="techniques-list">
+                        <li class="technique-item" data-technique="pomodoro">
+                            <div class="technique-name">🍅 Técnica Pomodoro</div>
+                            <div class="technique-desc">Trabaja en intervalos de 25 min con descansos de 5 min</div>
+                            <div class="technique-detail">
+                                <strong>Cómo aplicarla:</strong><br>
+                                1. Elige una tarea específica<br>
+                                2. Configura el temporizador en 25 minutos<br>
+                                3. Trabaja sin distracciones hasta que suene<br>
+                                4. Toma un descanso de 5 minutos<br>
+                                5. Después de 4 pomodoros, toma un descanso largo de 15-30 minutos
+                            </div>
+                        </li>
+                        <li class="technique-item" data-technique="feynman">
+                            <div class="technique-name">🎓 Técnica Feynman</div>
+                            <div class="technique-desc">Aprende enseñando el concepto en términos simples</div>
+                            <div class="technique-detail">
+                                <strong>Cómo aplicarla:</strong><br>
+                                1. Elige un concepto que quieras aprender<br>
+                                2. Explícalo como si se lo enseñaras a un niño<br>
+                                3. Identifica las lagunas en tu comprensión<br>
+                                4. Vuelve al material de estudio para llenar esas lagunas<br>
+                                5. Simplifica y usa analogías
+                            </div>
+                        </li>
+                        <li class="technique-item" data-technique="spaced">
+                            <div class="technique-name">📅 Repetición Espaciada</div>
+                            <div class="technique-desc">Repasa información en intervalos crecientes de tiempo</div>
+                            <div class="technique-detail">
+                                <strong>Cómo aplicarla:</strong><br>
+                                1. Estudia el material inicialmente<br>
+                                2. Repasa después de 1 día<br>
+                                3. Luego después de 3 días<br>
+                                4. Después de 1 semana<br>
+                                5. Finalmente después de 1 mes<br>
+                                Usa flashcards o apps como Anki
+                            </div>
+                        </li>
+                        <li class="technique-item" data-technique="active">
+                            <div class="technique-name">✍️ Recall Activo</div>
+                            <div class="technique-desc">Recupera información de tu memoria sin consultar apuntes</div>
+                            <div class="technique-detail">
+                                <strong>Cómo aplicarla:</strong><br>
+                                1. Lee una sección del material<br>
+                                2. Cierra el libro o apuntes<br>
+                                3. Escribe o di en voz alta todo lo que recuerdes<br>
+                                4. Compara con el material original<br>
+                                5. Identifica qué olvidaste y repite
+                            </div>
+                        </li>
+                        <li class="technique-item" data-technique="mindmap">
+                            <div class="technique-name">🗺️ Mapas Mentales</div>
+                            <div class="technique-desc">Organiza visualmente la información con conexiones</div>
+                            <div class="technique-detail">
+                                <strong>Cómo aplicarla:</strong><br>
+                                1. Coloca el tema central en el medio<br>
+                                2. Crea ramas para los conceptos principales<br>
+                                3. Añade sub-ramas para detalles<br>
+                                4. Usa colores, imágenes y palabras clave<br>
+                                5. Conecta ideas relacionadas entre ramas
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Created with ❤️ for medical students | Basado en evidencia científica sobre técnicas de aprendizaje</p>
+        </footer>
+    </div>
+
+    <!-- Modal for Technique Details -->
+    <div class="modal" id="techniqueModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        const quotes = [
+            { text: "El éxito es la suma de pequeños esfuerzos repetidos día tras día.", author: "Robert Collier" },
+            { text: "La educación es el arma más poderosa que puedes usar para cambiar el mundo.", author: "Nelson Mandela" },
+            { text: "No hay atajos para ningún lugar al que valga la pena ir.", author: "Beverly Sills" },
+            { text: "El experto en cualquier cosa fue una vez un principiante.", author: "Helen Hayes" },
+            { text: "La medicina es una ciencia de la incertidumbre y un arte de la probabilidad.", author: "William Osler" },
+            { text: "Estudiar sin deseo estropea la memoria, y no retiene nada de lo que ha absorbido.", author: "Leonardo da Vinci" },
+            { text: "La práctica hace al maestro, pero la práctica perfecta hace al experto.", author: "Anders Ericsson" },
+            { text: "El futuro pertenece a aquellos que creen en la belleza de sus sueños.", author: "Eleanor Roosevelt" },
+            { text: "No cuentes los días, haz que los días cuenten.", author: "Muhammad Ali" },
+            { text: "La excelencia no es un acto, sino un hábito.", author: "Aristóteles" },
+            { text: "Invertir en conocimiento produce siempre los mejores beneficios.", author: "Benjamin Franklin" },
+            { text: "La capacidad de aprender es un regalo; la habilidad de aprender es una destreza; la voluntad de aprender es una elección.", author: "Brian Herbert" },
+            { text: "Un médico debe ser un sabio, pues la medicina es la filosofía de la vida.", author: "Hipócrates" },
+            { text: "Donde hay amor por el arte de la medicina, hay también amor por la humanidad.", author: "Hipócrates" },
+            { text: "El buen médico trata la enfermedad; el gran médico trata al paciente que tiene la enfermedad.", author: "William Osler" }
+        ];
+
+        const techniques = {
+            pomodoro: {
+                title: "🍅 Técnica Pomodoro",
+                description: "Desarrollada por Francesco Cirillo en los años 80, esta técnica utiliza un temporizador para dividir el trabajo en intervalos llamados 'pomodoros'.",
+                benefits: [
+                    "Mejora la concentración y el enfoque",
+                    "Reduce la fatiga mental",
+                    "Aumenta la conciencia del tiempo dedicado a tareas",
+                    "Disminuye las interrupciones y distracciones",
+                    "Proporciona una sensación de logro constante"
+                ],
+                tips: [
+                    "Elimina todas las distracciones antes de comenzar",
+                    "Si terminas antes, usa el tiempo restante para repasar",
+                    "Si te interrumpen, anota la interrupción y continúa",
+                    "Usa los descansos para moverte e hidratarte",
+                    "Ajusta las duraciones según tu tipo de estudio"
+                ]
+            },
+            feynman: {
+                title: "🎓 Técnica Feynman",
+                description: "Nombrada en honor al físico Richard Feynman, esta técnica se basa en la premisa de que si no puedes explicar algo de manera simple, no lo entiendes lo suficiente.",
+                benefits: [
+                    "Identifica rápidamente lagunas en el conocimiento",
+                    "Promueve la comprensión profunda",
+                    "Mejora la retención a largo plazo",
+                    "Desarrolla habilidades de comunicación",
+                    "Facilita el aprendizaje de conceptos complejos"
+                ],
+                tips: [
+                    "Usa lenguaje sencillo, evita jerga técnica",
+                    "Imagina que le explicas a un estudiante de primer año",
+                    "Usa analogías y ejemplos concretos",
+                    "Grábate explicando y escúchate",
+                    "Vuelve al material cuando te atasques"
+                ]
+            },
+            spaced: {
+                title: "📅 Repetición Espaciada",
+                description: "Basada en la 'curva del olvido' de Ebbinghaus, esta técnica optimiza el momento de repaso para maximizar la retención.",
+                benefits: [
+                    "Maximiza la retención a largo plazo",
+                    "Reduce el tiempo total de estudio",
+                    "Combate la curva del olvido",
+                    "Ideal para memorización de gran volumen",
+                    "Se adapta a tu ritmo de aprendizaje"
+                ],
+                tips: [
+                    "Usa aplicaciones como Anki o Quizlet",
+                    "Crea flashcards con preguntas claras",
+                    "No pospongas las revisiones programadas",
+                    "Combina con recall activo para mejor efecto",
+                    "Ajusta los intervalos según tu dificultad"
+                ]
+            },
+            active: {
+                title: "✍️ Recall Activo",
+                description: "También conocido como 'práctica de recuperación', esta técnica fuerza a tu cerebro a recuperar información, fortaleciendo las conexiones neuronales.",
+                benefits: [
+                    "Fortalece las vías neuronales de memoria",
+                    "Identifica qué información no has retenido",
+                    "Mejora el rendimiento en exámenes",
+                    "Más efectivo que la relectura pasiva",
+                    "Desarrolla confianza en tu conocimiento"
+                ],
+                tips: [
+                    "Hazte preguntas mientras estudias",
+                    "Usa flashcards regularmente",
+                    "Escribe resúmenes sin consultar apuntes",
+                    "Enseña el material a otros",
+                    "Practica con exámenes anteriores"
+                ]
+            },
+            mindmap: {
+                title: "🗺️ Mapas Mentales",
+                description: "Creados por Tony Buzan, los mapas mentales aprovechan la capacidad del cerebro para pensar de forma radial y asociativa.",
+                benefits: [
+                    "Organiza información compleja visualmente",
+                    "Facilita la memorización mediante asociaciones",
+                    "Estimula la creatividad",
+                    "Muestra relaciones entre conceptos",
+                    "Útil para repaso rápido antes de exámenes"
+                ],
+                tips: [
+                    "Comienza con el tema central en grande",
+                    "Usa diferentes colores para cada rama",
+                    "Incluye imágenes y símbolos",
+                    "Usa palabras clave, no frases largas",
+                    "Revisa y expande tus mapas periódicamente"
+                ]
+            }
+        };
+
+        let state = {
+            mode: 'focus', // focus, shortBreak, longBreak
+            timeLeft: 25 * 60,
+            totalTime: 25 * 60,
+            isRunning: false,
+            timerId: null,
+            sessionsCompleted: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            lastSessionDate: null
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const timeDisplay = document.getElementById('timeDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const focusDurationInput = document.getElementById('focusDuration');
+        const shortBreakDurationInput = document.getElementById('shortBreakDuration');
+        const longBreakDurationInput = document.getElementById('longBreakDuration');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const sessionsCountEl = document.getElementById('sessionsCount');
+        const totalMinutesEl = document.getElementById('totalMinutes');
+        const currentStreakEl = document.getElementById('currentStreak');
+        const bestStreakEl = document.getElementById('bestStreak');
+        const quoteText = document.getElementById('quoteText');
+        const quoteAuthor = document.getElementById('quoteAuthor');
+        const newQuoteBtn = document.getElementById('newQuoteBtn');
+        const techniqueItems = document.querySelectorAll('.technique-item');
+        const techniqueModal = document.getElementById('techniqueModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        // ==================== LOCAL STORAGE ====================
+        function loadFromStorage() {
+            const today = new Date().toDateString();
+            const savedData = localStorage.getItem('pomodoroStats');
+            
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                
+                // Reset if it's a new day
+                if (parsed.lastSessionDate !== today) {
+                    state.sessionsCompleted = 0;
+                    state.currentStreak = 0;
+                } else {
+                    state.sessionsCompleted = parsed.sessionsCompleted || 0;
+                    state.currentStreak = parsed.currentStreak || 0;
+                }
+                
+                state.bestStreak = parsed.bestStreak || 0;
+                state.lastSessionDate = today;
+                
+                // Load custom durations
+                if (parsed.focusDuration) focusDurationInput.value = parsed.focusDuration;
+                if (parsed.shortBreakDuration) shortBreakDurationInput.value = parsed.shortBreakDuration;
+                if (parsed.longBreakDuration) longBreakDurationInput.value = parsed.longBreakDuration;
+            }
+            
+            updateStats();
+        }
+
+        function saveToStorage() {
+            const data = {
+                sessionsCompleted: state.sessionsCompleted,
+                currentStreak: state.currentStreak,
+                bestStreak: state.bestStreak,
+                lastSessionDate: new Date().toDateString(),
+                focusDuration: focusDurationInput.value,
+                shortBreakDuration: shortBreakDurationInput.value,
+                longBreakDuration: longBreakDurationInput.value
+            };
+            localStorage.setItem('pomodoroStats', JSON.stringify(data));
+        }
+
+        // ==================== TIMER FUNCTIONS ====================
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(state.timeLeft);
+            const progress = ((state.totalTime - state.timeLeft) / state.totalTime) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}% completado`;
+            
+            // Update document title
+            document.title = `${formatTime(state.timeLeft)} - Pomodoro Médico`;
+        }
+
+        function setMode(mode) {
+            state.mode = mode;
+            
+            // Update mode buttons
+            modeButtons.forEach(btn => {
+                btn.classList.remove('active', 'focus', 'short', 'long');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                    if (mode === 'focus') btn.classList.add('focus');
+                    else if (mode === 'shortBreak') btn.classList.add('short');
+                    else if (mode === 'longBreak') btn.classList.add('long');
+                }
+            });
+            
+            // Set durations based on inputs
+            let duration;
+            switch(mode) {
+                case 'focus':
+                    duration = parseInt(focusDurationInput.value) || 25;
+                    timerStatus.textContent = 'Tiempo de Enfoque';
+                    break;
+                case 'shortBreak':
+                    duration = parseInt(shortBreakDurationInput.value) || 5;
+                    timerStatus.textContent = 'Descanso Corto';
+                    break;
+                case 'longBreak':
+                    duration = parseInt(longBreakDurationInput.value) || 15;
+                    timerStatus.textContent = 'Descanso Largo';
+                    break;
+            }
+            
+            state.totalTime = duration * 60;
+            state.timeLeft = state.totalTime;
+            
+            updateDisplay();
+            saveToStorage();
+        }
+
+        function startTimer() {
+            if (state.isRunning) return;
+            
+            state.isRunning = true;
+            document.querySelector('.timer-section').classList.add('timer-running');
+            startBtn.style.display = 'none';
+            pauseBtn.style.display = 'flex';
+            
+            state.timerId = setInterval(() => {
+                state.timeLeft--;
+                updateDisplay();
+                
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerId);
+                    timerComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!state.isRunning) return;
+            
+            state.isRunning = false;
+            document.querySelector('.timer-section').classList.remove('timer-running');
+            clearInterval(state.timerId);
+            startBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            startBtn.innerHTML = '<span>▶</span> Continuar';
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            startBtn.innerHTML = '<span>▶</span> Iniciar';
+            setMode(state.mode);
+        }
+
+        function timerComplete() {
+            state.isRunning = false;
+            document.querySelector('.timer-section').classList.remove('timer-running');
+            startBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            startBtn.innerHTML = '<span>▶</span> Iniciar';
+            
+            // Play notification sound (optional)
+            playNotification();
+            
+            if (state.mode === 'focus') {
+                state.sessionsCompleted++;
+                state.currentStreak++;
+                
+                if (state.currentStreak > state.bestStreak) {
+                    state.bestStreak = state.currentStreak;
+                }
+                
+                updateStats();
+                saveToStorage();
+                
+                // Suggest next mode
+                if (state.sessionsCompleted % 4 === 0) {
+                    alert('¡Excelente! Has completado 4 sesiones. ¡Tómate un descanso largo! 🎉');
+                    setMode('longBreak');
+                } else {
+                    alert('¡Sesión completada! ¡Tómate un descanso corto! ☕');
+                    setMode('shortBreak');
+                }
+            } else {
+                alert('¡Descanso terminado! ¿Listo para volver al enfoque? 💪');
+                setMode('focus');
+            }
+            
+            updateDisplay();
+        }
+
+        function playNotification() {
+            // Simple beep using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio notification not supported');
+            }
+        }
+
+        // ==================== STATS FUNCTIONS ====================
+        function updateStats() {
+            sessionsCountEl.textContent = state.sessionsCompleted;
+            totalMinutesEl.textContent = state.sessionsCompleted * (parseInt(focusDurationInput.value) || 25);
+            currentStreakEl.textContent = state.currentStreak;
+            bestStreakEl.textContent = state.bestStreak;
+        }
+
+        // ==================== QUOTE FUNCTIONS ====================
+        function showRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const quote = quotes[randomIndex];
+            quoteText.textContent = `"${quote.text}"`;
+            quoteAuthor.textContent = `- ${quote.author}`;
+        }
+
+        // ==================== TECHNIQUE FUNCTIONS ====================
+        function showTechniqueDetail(techniqueKey) {
+            const technique = techniques[techniqueKey];
+            if (!technique) return;
+            
+            modalTitle.textContent = technique.title;
+            
+            let html = `<p style="margin-bottom: 20px; font-size: 1.1rem;">${technique.description}</p>`;
+            
+            html += `<h3>Beneficios:</h3><ul>`;
+            technique.benefits.forEach(benefit => {
+                html += `<li>${benefit}</li>`;
+            });
+            html += `</ul>`;
+            
+            html += `<h3>Consejos prácticos:</h3><ul>`;
+            technique.tips.forEach(tip => {
+                html += `<li>${tip}</li>`;
+            });
+            html += `</ul>`;
+            
+            modalBody.innerHTML = html;
+            techniqueModal.classList.add('active');
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (state.isRunning) {
+                    pauseTimer();
+                }
+                setMode(btn.dataset.mode);
+                startBtn.innerHTML = '<span>▶</span> Iniciar';
+            });
+        });
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // Duration inputs
+        [focusDurationInput, shortBreakDurationInput, longBreakDurationInput].forEach(input => {
+            input.addEventListener('change', () => {
+                if (!state.isRunning) {
+                    setMode(state.mode);
+                }
+                saveToStorage();
+            });
+        });
+
+        // Quotes
+        newQuoteBtn.addEventListener('click', showRandomQuote);
+
+        // Techniques
+        techniqueItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const techniqueKey = item.dataset.technique;
+                showTechniqueDetail(techniqueKey);
+            });
+        });
+
+        // Modal
+        modalClose.addEventListener('click', () => {
+            techniqueModal.classList.remove('active');
+        });
+
+        techniqueModal.addEventListener('click', (e) => {
+            if (e.target === techniqueModal) {
+                techniqueModal.classList.remove('active');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                if (state.isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            }
+            if (e.code === 'KeyR') {
+                resetTimer();
+            }
+        });
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            setMode('focus');
+            showRandomQuote();
+            updateDisplay();
+        });
+
+        // Save settings before page unload
+        window.addEventListener('beforeunload', () => {
+            saveToStorage();
+        });
+    </script>
+</body>
+</html>
